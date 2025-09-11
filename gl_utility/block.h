@@ -19,8 +19,12 @@ public:
     GLuint VBO;
 
     Block() = default;
+    Block(const Block&) = default;
+    Block(Block&&) = default;
+    Block& operator=(const Block&) = default;
+    Block& operator=(Block&&) = default;
 
-    Block(float x_offset, float y_offset, float z_offset) {
+    void Init() {
         static const float vertices[] = {
                 // --- Top (+Y)
                 -0.5f,  0.5f, -0.5f,  0.0f, 0.0f, 0.0f,   // v3

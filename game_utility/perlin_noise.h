@@ -22,6 +22,8 @@ public:
     PerlinNoise() : PerlinNoise(std::random_device{}()) {}
 
     explicit PerlinNoise(unsigned int seed) {
+        std::clog << "Perlin Noise Seed: " << seed << std::endl;
+
         std::mt19937 rnd(seed);
         int permutation[256];
         std::iota(permutation, permutation + 256, 0);

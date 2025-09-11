@@ -32,6 +32,8 @@ float last_frame = 0.0f;
 
 bool enable_cursor = false;
 
+Game::ChunkLoader world;
+
 // Resize viewport when changing the size of window
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
 	glViewport(0, 0, width, height);
@@ -44,15 +46,19 @@ void processInput(GLFWwindow* window) {
 	}
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
 		camera_pos += glm::normalize(glm::vec3(camera_front.x, 0, camera_front.z)) * camera_speed * delta_time;
+        world.UpdateChunks(static_cast<int>(floor(camera_pos.x / Game::CHUNK_SIZE)), static_cast<int>(floor(camera_pos.z / Game::CHUNK_SIZE)));
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
 		camera_pos -= glm::normalize(glm::vec3(camera_front.x, 0, camera_front.z)) * camera_speed * delta_time;
+        world.UpdateChunks(static_cast<int>(floor(camera_pos.x / Game::CHUNK_SIZE)), static_cast<int>(floor(camera_pos.z / Game::CHUNK_SIZE)));
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
 		camera_pos -= glm::normalize(glm::cross(camera_front, camera_up)) * camera_speed * delta_time;
+        world.UpdateChunks(static_cast<int>(floor(camera_pos.x / Game::CHUNK_SIZE)), static_cast<int>(floor(camera_pos.z / Game::CHUNK_SIZE)));
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
 		camera_pos += glm::normalize(glm::cross(camera_front, camera_up)) * camera_speed * delta_time;
+        world.UpdateChunks(static_cast<int>(floor(camera_pos.x / Game::CHUNK_SIZE)), static_cast<int>(floor(camera_pos.z / Game::CHUNK_SIZE)));
 	}
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
 		camera_pos += camera_up * camera_speed * delta_time;
@@ -143,6 +149,7 @@ int main()
 
 	// Init shader
     Game::LoadBlockTextures();
+    Game::InitBlockObject();
     Game::InitBlockShader();
 
     OpenGL::Sky sky;
@@ -150,10 +157,11 @@ int main()
     sky_shader.LoadFromFile("skybox.vert", "skybox.frag");
 
     Game::PerlinNoise perlin;
-    Game::ChunkData chunk_data = Game::GenerateChunk(0, 0, perlin);
-    Game::Chunk chunk(chunk_data);
+    world = Game::ChunkLoader(0, 0, perlin);
+//    Game::ChunkData chunk_data = Game::GenerateChunk(0, 0, perlin);
+//    Game::Chunk chunk(chunk_data);
 
-	camera_pos = glm::vec3(0.0f, 30.0f, 0.0f);
+	camera_pos = glm::vec3(0.0f, 40.0f, 0.0f);
 	camera_front = glm::vec3(0.0f, 0.0f, -1.0f);
 	camera_up = glm::vec3(0.0f, 1.0f, 0.0f);
 
@@ -189,7 +197,8 @@ int main()
         glDepthMask(GL_TRUE);
 
         // Render Block
-        chunk.Render(view, projection);
+        world.Render(view, projection);
+//        chunk.Render(view, projection);
 
 		// Get Events and Swap Buffers:
 		glfwSwapBuffers(window);
@@ -200,8 +209,10 @@ int main()
     sky.Release();
     sky_shader.Release();
 
-    chunk.Release();
+    world.Release();
+//    chunk.Release();
 
+    Game::ReleaseBlockObject();
     Game::ReleaseBlockShader();
     Game::ReleaseBlockTextures();
 

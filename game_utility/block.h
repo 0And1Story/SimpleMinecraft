@@ -29,11 +29,11 @@ class Block {
 public:
     float x, y, z;
     int id;
-    OpenGL::Block block;
+    static OpenGL::Block block;
 
-    Block() : x(), y(), z(), id(-1), block() {}
+    Block() : x(), y(), z(), id(-1) {}
 
-    Block(float x, float y, float z, int id) : x(x), y(y), z(z), id(id), block(x, y, z) {
+    Block(float x, float y, float z, int id) : x(x), y(y), z(z), id(id) {
         if (id < 0 || id >= BLOCK_MAXID) {
             std::cerr << "Invalid block id: " << id << std::endl;
             exit(EXIT_FAILURE);
@@ -50,11 +50,10 @@ public:
             std::cerr << "Invalid block id: " << id << std::endl;
             exit(EXIT_FAILURE);
         }
-        block = OpenGL::Block(x, y, z);
     }
 
     void Release() noexcept {
-        block.Release();
+//        block.Release();
     }
 
     void Render(const glm::mat4& view, const glm::mat4& projection) {
@@ -82,6 +81,16 @@ public:
         glBindVertexArray(0);
     }
 };
+
+OpenGL::Block Block::block{};
+
+void InitBlockObject() {
+    Block::block.Init();
+}
+
+void ReleaseBlockObject() {
+    Block::block.Release();
+}
 
 }
 

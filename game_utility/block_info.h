@@ -11,10 +11,12 @@
 namespace Game {
 
 const std::string BLOCK_TEXTURE_PATH = "./.minecraft/assets/minecraft/textures/blocks/";
-const int BLOCK_MAXID = 5;
+constexpr int BLOCK_MAXID = 5;
 
-const int BLOCK_TEXTURE_WIDTH = 16;
-const int BLOCK_TEXTURE_HEIGHT = 16;
+constexpr int BLOCK_TEXTURE_WIDTH = 16;
+constexpr int BLOCK_TEXTURE_HEIGHT = 16;
+
+const int CHUNK_LOAD_RADIUS = 2;
 
 struct BlockTexture {
     enum class TextureType {

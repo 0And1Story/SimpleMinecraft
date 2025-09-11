@@ -13,8 +13,8 @@
 
 namespace Game {
 
-const int CHUNK_SIZE = 16;
-const int CHUNK_HEIGHT = 256;
+constexpr int CHUNK_SIZE = 16;
+constexpr int CHUNK_HEIGHT = 256;
 
 struct ChunkData {
     int chunk_x, chunk_z;
@@ -95,6 +95,83 @@ public:
         for (auto& block : blocks) {
             block.Render(view, projection);
         }
+    }
+};
+
+class ChunkLoader {
+public:
+    int center_chunk_x, center_chunk_z;
+    std::vector<Chunk> loaded_chunks; // Ring buffer
+    PerlinNoise perlin;
+
+public:
+    ChunkLoader() = default;
+    ChunkLoader(const ChunkLoader&) = default;
+    ChunkLoader(ChunkLoader&&) = default;
+    ChunkLoader& operator=(const ChunkLoader&) = default;
+    ChunkLoader& operator=(ChunkLoader&&) = default;
+
+    ChunkLoader(int center_x, int center_z, const PerlinNoise& pn)
+        : center_chunk_x(center_x), center_chunk_z(center_z), perlin(pn) {
+        LoadChunks();
+    }
+
+    void LoadChunks() {
+        loaded_chunks.clear();
+        for (int dx = -CHUNK_LOAD_RADIUS; dx <= CHUNK_LOAD_RADIUS; dx++) {
+            for (int dz = -CHUNK_LOAD_RADIUS; dz <= CHUNK_LOAD_RADIUS; dz++) {
+                int chunk_x = center_chunk_x + dx;
+                int chunk_z = center_chunk_z + dz;
+                ChunkData data = GenerateChunk(chunk_x, chunk_z, perlin);
+                loaded_chunks.emplace_back(data);
+            }
+        }
+    }
+
+    void UpdateChunks(int new_center_x, int new_center_z) {
+        if (new_center_x == center_chunk_x && new_center_z == center_chunk_z) return;
+
+        std::clog << "UpdateChunkCenter: (" << new_center_x << ", " << new_center_z << ")" << std::endl;
+
+        int buffer_index = 0;
+        for (int dx = -CHUNK_LOAD_RADIUS; dx <= CHUNK_LOAD_RADIUS; dx++) {
+            for (int dz = -CHUNK_LOAD_RADIUS; dz <= CHUNK_LOAD_RADIUS; dz++) {
+                int chunk_x = new_center_x + dx;
+                int chunk_z = new_center_z + dz;
+
+                if (!withinLoadRadius(chunk_x, chunk_z, center_chunk_x, center_chunk_z)) {
+                    while (withinLoadRadius(loaded_chunks[buffer_index].chunk_x, loaded_chunks[buffer_index].chunk_z, new_center_x, new_center_z)) {
+                        buffer_index = (buffer_index + 1) % ((CHUNK_LOAD_RADIUS * 2 + 1) * (CHUNK_LOAD_RADIUS * 2 + 1));
+                    }
+
+                    ChunkData data = GenerateChunk(chunk_x, chunk_z, perlin);
+                    loaded_chunks[buffer_index].Release();
+                    loaded_chunks[buffer_index] = Chunk(data);
+                }
+            }
+        }
+
+        center_chunk_x = new_center_x;
+        center_chunk_z = new_center_z;
+    }
+
+    void Render(const glm::mat4& view, const glm::mat4& projection) {
+        for (auto& chunk : loaded_chunks) {
+            chunk.Render(view, projection);
+        }
+    }
+
+    void Release() noexcept {
+        for (auto& chunk : loaded_chunks) {
+            chunk.Release();
+        }
+        loaded_chunks.clear();
+    }
+
+private:
+    [[nodiscard]] static bool withinLoadRadius(int chunk_x, int chunk_z, int chunk_center_x, int chunk_center_z) {
+        return std::abs(chunk_x - chunk_center_x) <= CHUNK_LOAD_RADIUS &&
+               std::abs(chunk_z - chunk_center_z) <= CHUNK_LOAD_RADIUS;
     }
 };
 
