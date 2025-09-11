@@ -11,6 +11,7 @@
 #include "gl_utility/gl_utility.h"
 
 #include "assets.h"
+#include "block_info.h"
 
 namespace Game {
 
@@ -69,9 +70,12 @@ public:
         block_shader.setMat4("view", view);
         block_shader.setMat4("projection", projection);
 
+        block_shader.setInt("block_id", id);
+        block_shader.setInt("BLOCK_MAXID", BLOCK_MAXID);
+
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, block_textures[id].id);
-        block_shader.setSampler2D("textureA", block_textures[id].id, 0);
+        glBindTexture(GL_TEXTURE_2D, block_textures_atlas.id);
+        block_shader.setSampler2D("textureAtlas", block_textures_atlas.id, 0);
 
         glBindVertexArray(block.VAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);

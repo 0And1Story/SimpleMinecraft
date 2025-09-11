@@ -8,33 +8,23 @@
 #ifndef _ASSETS_H_
 #define _ASSETS_H_
 
+#include "atlas.h"
+#include "block.h"
+#include "block_info.h"
+
 namespace Game {
 
-const std::string BLOCK_TEXTURE_PATH = "./.minecraft/assets/minecraft/textures/blocks/";
-const int BLOCK_MAXID = 5;
-
-const std::string BLOCK_TEXTURES[BLOCK_MAXID] = {
-    "bedrock.png",
-    "stone.png",
-    "grass_top.png",
-    "dirt.png",
-    "diamond_block.png"
-};
-
-OpenGL::Texture block_textures[BLOCK_MAXID];
+OpenGL::Texture block_textures_atlas;
 
 void LoadBlockTextures() {
-    for (int i = 0; i < BLOCK_MAXID; i++) {
-        block_textures[i].LoadFromFile((BLOCK_TEXTURE_PATH + BLOCK_TEXTURES[i]).c_str());
-        block_textures[i].SetTexParameteri(GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        block_textures[i].SetTexParameteri(GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    }
+    GenerateBlockTextureAtlas((BLOCK_TEXTURE_PATH + "atlas.png").c_str());
+    block_textures_atlas.LoadFromFile((BLOCK_TEXTURE_PATH + "atlas.png").c_str());
+    block_textures_atlas.SetTexParameteri(GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    block_textures_atlas.SetTexParameteri(GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 }
 
 void ReleaseBlockTextures() {
-    for (auto & block_texture : block_textures) {
-        block_texture.Release();
-    }
+    block_textures_atlas.Release();
 }
 
 }

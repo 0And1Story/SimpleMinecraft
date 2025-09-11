@@ -27,6 +27,7 @@ public:
 		if (image_data == nullptr) {
 			std::cerr << "Failed to load texture: " << file_path << std::endl;
 			glfwTerminate();
+            exit(EXIT_FAILURE);
 		}
 
 		// Create texture

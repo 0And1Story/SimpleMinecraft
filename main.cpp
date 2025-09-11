@@ -97,8 +97,8 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 	yaw += xoffset;
 	pitch += yoffset;
 
-	if (pitch > 90.0f - 1e-5f) pitch = 90.0f - 1e-5f;
-	if (pitch < -90.0f + 1e-5f) pitch = -90.0f + 1e-5f;
+	if (pitch > 90.0f - 1e-3f) pitch = 90.0f - 1e-3f;
+	if (pitch < -90.0f + 1e-3f) pitch = -90.0f + 1e-3f;
 
 	glm::vec3 front;
 	front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
@@ -153,7 +153,7 @@ int main()
     Game::ChunkData chunk_data = Game::GenerateChunk(0, 0, perlin);
     Game::Chunk chunk(chunk_data);
 
-	camera_pos = glm::vec3(0.0f, 60.0f, 0.0f);
+	camera_pos = glm::vec3(0.0f, 30.0f, 0.0f);
 	camera_front = glm::vec3(0.0f, 0.0f, -1.0f);
 	camera_up = glm::vec3(0.0f, 1.0f, 0.0f);
 

@@ -45,7 +45,7 @@ ChunkData GenerateChunk(int chunk_x, int chunk_z, PerlinNoise& perlin) {
             // Generate height using Perlin noise (Octaves)
             float h1 = perlin.noise2D(world_x * 0.01f, world_z * 0.01f) * 20.0f;
             float h2 = perlin.noise2D(world_x * 0.1f, world_z * 0.1f) * 5.0f;
-            int max_height = static_cast<int>(h1 + h2) + 50;
+            int max_height = static_cast<int>(h1 + h2) + 30;
 
             for (int y = 0; y < CHUNK_HEIGHT; y++) {
                 if (y == 0) {
