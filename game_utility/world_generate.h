@@ -70,8 +70,17 @@ class Chunk {
 public:
     int chunk_x, chunk_z;
     std::vector<Block> blocks;
+    ChunkData blocks_data;
+    using VertexData = OpenGL::VertexObject::VertexData;
+    std::vector<VertexData> mesh;
+    OpenGL::VertexObject surfaces{};
 
-    explicit Chunk(const ChunkData& data) : chunk_x(data.chunk_x), chunk_z(data.chunk_z), blocks(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE) {
+    Chunk(const Chunk&) = default;
+    Chunk(Chunk&&) = default;
+    Chunk& operator=(const Chunk&) = default;
+    Chunk& operator=(Chunk&&) = default;
+
+    explicit Chunk(const ChunkData& data) : chunk_x(data.chunk_x), chunk_z(data.chunk_z), blocks(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE), blocks_data(data), mesh() {
         for (int x = 0; x < CHUNK_SIZE; x++) {
             for (int y = 0; y < CHUNK_HEIGHT; y++) {
                 for (int z = 0; z < CHUNK_SIZE; z++) {
@@ -85,6 +94,117 @@ public:
         }
     }
 
+    void InitMesh() {
+        static const int neighbor_offsets[6][3] = {
+            {0, 1, 0},  // Top
+            {0, -1, 0}, // Bottom
+            {-1, 0, 0}, // Left
+            {1, 0, 0},  // Right
+            {0, 0, 1},  // Front
+            {0, 0, -1}  // Back
+        };
+
+        static const std::vector<std::vector<VertexData>> face_vertices = {
+                // --- Top (+Y)
+                {{-0.5f,0.5f,-0.5f,0.0f,0.0f},
+                {-0.5f,0.5f,0.5f,0.0f,1.0f},
+                {0.5f,0.5f,0.5f,1.0f,1.0f},
+
+                {-0.5f,0.5f,-0.5f,0.0f,0.0f},
+                {0.5f,0.5f,0.5f,1.0f,1.0f},
+                {0.5f,0.5f,-0.5f,1.0f,0.0f},},
+
+                // --- Bottom (-Y)
+                {{-0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {-0.5f,-0.5f,-0.5f,0.0f,1.0f},
+                {0.5f,-0.5f,-0.5f,1.0f,1.0f},
+
+                {-0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {0.5f,-0.5f,-0.5f,1.0f,1.0f},
+                {0.5f,-0.5f,0.5f,1.0f,0.0f},},
+
+                // --- Left (-X)
+                {{-0.5f,-0.5f,-0.5f,0.0f,0.0f},
+                {-0.5f,-0.5f,0.5f,1.0f,0.0f},
+                {-0.5f,0.5f,0.5f,1.0f,1.0f},
+
+                {-0.5f,-0.5f,-0.5f,0.0f,0.0f},
+                {-0.5f,0.5f,0.5f,1.0f,1.0f},
+                {-0.5f,0.5f,-0.5f,0.0f,1.0f},},
+
+                // --- Right (+X)
+                {{0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {0.5f,-0.5f,-0.5f,1.0f,0.0f},
+                {0.5f,0.5f,-0.5f,1.0f,1.0f},
+
+                {0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {0.5f,0.5f,-0.5f,1.0f,1.0f},
+                {0.5f,0.5f,0.5f,0.0f,1.0f},},
+
+                // --- Front (+Z)
+                {{-0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {0.5f,-0.5f,0.5f,1.0f,0.0f},
+                {0.5f,0.5f,0.5f,1.0f,1.0f},
+
+                {-0.5f,-0.5f,0.5f,0.0f,0.0f},
+                {0.5f,0.5f,0.5f,1.0f,1.0f},
+                {-0.5f,0.5f,0.5f,0.0f,1.0f},},
+
+                // --- Back (-Z)
+                {{0.5f,-0.5f,-0.5f,0.0f,0.0f},
+                {-0.5f,-0.5f,-0.5f,1.0f,0.0f},
+                {-0.5f,0.5f,-0.5f,1.0f,1.0f},
+
+                {0.5f,-0.5f,-0.5f,0.0f,0.0f},
+                {-0.5f,0.5f,-0.5f,1.0f,1.0f},
+                {0.5f,0.5f,-0.5f,0.0f,1.0f},},
+        };
+
+        for (int x = 0; x < CHUNK_SIZE; x++) {
+            for (int y = 0; y < CHUNK_HEIGHT; y++) {
+                for (int z = 0; z < CHUNK_SIZE; z++) {
+                    int id = blocks_data[x, y, z];
+                    if (id == -1) continue;
+
+                    for (int face = 0; face < 6; face++) {
+                        int nx = x + neighbor_offsets[face][0];
+                        int ny = y + neighbor_offsets[face][1];
+                        int nz = z + neighbor_offsets[face][2];
+
+                        if (isAir(nx, ny, nz)) {
+                            for (const auto& vertex : face_vertices[face]) {
+                                mesh.push_back({
+                                    vertex[0] + chunk_x * CHUNK_SIZE + x,
+                                    vertex[1] + y,
+                                    vertex[2] + chunk_z * CHUNK_SIZE + z,
+                                    (vertex[3] + id) / float(BLOCK_MAXID),
+                                    1.0f - (vertex[4] + face) / 6.0f
+//                                    vertex[3],
+//                                    vertex[4]
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        surfaces.Init(reinterpret_cast<GLfloat*>(mesh.data()), mesh.size() * 5);
+    }
+
+    void UpdateMesh() {
+        mesh.clear();
+        surfaces.Release();
+        InitMesh();
+    }
+
+    [[nodiscard]] bool isAir(int x, int y, int z) const {
+        if (x < 0 || x >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT || z < 0 || z >= CHUNK_SIZE) {
+            return true; // Out of bounds is considered air
+        }
+        return blocks_data[x, y, z] == -1;
+    }
+
     void Release() noexcept {
         for (auto& block : blocks) {
             block.Release();
@@ -92,9 +212,23 @@ public:
     }
 
     void Render(const glm::mat4& view, const glm::mat4& projection) {
-        for (auto& block : blocks) {
-            block.Render(view, projection);
-        }
+//        for (auto& block : blocks) {
+//            block.Render(view, projection);
+//        }
+        if (mesh.empty()) UpdateMesh();
+
+        surface_shader.use();
+
+        glm::mat4 model = glm::mat4(1.0f);
+        surface_shader.setMat4("model", model);
+        surface_shader.setMat4("view", view);
+        surface_shader.setMat4("projection", projection);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, block_textures_atlas.id);
+        surface_shader.setSampler2D("textureAtlas", block_textures_atlas.id, 0);
+
+        surfaces.Render();
     }
 };
 

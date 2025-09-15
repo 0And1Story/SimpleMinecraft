@@ -153,7 +153,7 @@ int main()
     Game::InitBlockShader();
 
     OpenGL::Sky sky;
-    OpenGL::Shader sky_shader;
+    OpenGL::Shader sky_shader{};
     sky_shader.LoadFromFile("skybox.vert", "skybox.frag");
 
     Game::PerlinNoise perlin;
@@ -186,7 +186,7 @@ int main()
 
 //		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
 		view = glm::lookAt(camera_pos, camera_pos + camera_front, camera_up);
-		projection = glm::perspective(glm::radians(45.0f), (float)WINDOW_WIDTH / (float)WINDOW_HEIGHT, 0.1f, 100.0f);
+		projection = glm::perspective(glm::radians(45.0f), (float)WINDOW_WIDTH / (float)WINDOW_HEIGHT, 0.1f, 1000.0f);
 
         // Render Sky
         glDepthMask(GL_FALSE);

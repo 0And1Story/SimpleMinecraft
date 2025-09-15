@@ -7,6 +7,7 @@
 #include "triangle.h"
 #include "polygon.h"
 #include "cube.h"
+#include "vertex_object.h"
 
 #include "sky.h"
 #include "block.h"

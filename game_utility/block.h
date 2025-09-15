@@ -16,13 +16,16 @@
 namespace Game {
 
 OpenGL::Shader block_shader;
+OpenGL::Shader surface_shader;
 
 void InitBlockShader() {
     block_shader.LoadFromFile("block.vert", "block.frag");
+    surface_shader.LoadFromFile("surface.vert", "surface.frag");
 }
 
 void ReleaseBlockShader() {
     block_shader.Release();
+    surface_shader.Release();
 }
 
 class Block {

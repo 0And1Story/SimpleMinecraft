@@ -16,7 +16,7 @@ constexpr int BLOCK_MAXID = 5;
 constexpr int BLOCK_TEXTURE_WIDTH = 16;
 constexpr int BLOCK_TEXTURE_HEIGHT = 16;
 
-const int CHUNK_LOAD_RADIUS = 2;
+const int CHUNK_LOAD_RADIUS = 8;
 
 struct BlockTexture {
     enum class TextureType {
